@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0b09;
+  --color-panel: #131512;
+  --color-line: #2b2d28;
+  --color-paper: #e8e4d4;
+  --color-signal: #ff5a1f;
+  --color-ok: #5ee6a0;
+  --color-unclear: #ffcf4a;
+  --color-missing: #ff5c7a;
+  --font-sans: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Syne", system-ui, sans-serif;
+
+  /* Type scale: display > title > heading > body > small. Line heights sit on the 8px grid at fixed sizes. */
+  --text-display: clamp(3rem, 8vw, 6rem);
+  --text-display--line-height: 1;
+  --text-title: clamp(2rem, 5vw, 3.5rem);
+  --text-title--line-height: 1.15;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 2rem;
+  --text-base--line-height: 1.5rem;
+  --text-sm--line-height: 1.5rem;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-ink text-paper antialiased; }
+:focus-visible { outline: 3px solid var(--color-signal); outline-offset: 3px; }
+
+/* Hero: glow that follows the cursor, plus a drifting grid */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(40rem circle at var(--x, 50%) var(--y, 40%), rgb(255 90 31 / .18), transparent 70%),
+    radial-gradient(ellipse at 50% 110%, rgb(255 90 31 / .25), transparent 60%);
+}
+.hero::before {
+  content: ""; position: absolute; inset: -4rem; z-index: -1;
+  background:
+    linear-gradient(rgb(232 228 212 / .12) 1px, transparent 1px) 0 0 / 4rem 4rem,
+    linear-gradient(90deg, rgb(232 228 212 / .12) 1px, transparent 1px) 0 0 / 4rem 4rem;
+  mask-image: radial-gradient(ellipse, black 20%, transparent 70%);
+  animation: drift 8s linear infinite;
+}
+@keyframes drift { to { transform: translate(4rem, 4rem); } }
+
+.word { display: inline-block; animation: word-in .9s calc(var(--i) * .12s) both; }
+@keyframes word-in { from { opacity: 0; filter: blur(16px); transform: translateY(.4em); } }
+
+/* Light travelling round a border */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.beam {
+  padding: 2px; border-radius: 1rem;
+  background: conic-gradient(from var(--angle), var(--color-line) 65%, var(--color-signal), var(--color-paper), var(--color-line));
+  animation: spin-angle 5s linear infinite;
+}
+@keyframes spin-angle { to { --angle: 360deg; } }
+
+.shine {
+  background: linear-gradient(110deg, var(--color-signal) 40%, #ffb08f 50%, var(--color-signal) 60%) 0 0 / 250% 100%;
+  animation: shine 3s linear infinite;
+}
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+.spotlight { position: relative; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(18rem circle at var(--x, 50%) var(--y, 50%), rgb(255 90 31 / .2), transparent 70%);
+}
+.spotlight:hover::before { opacity: 1; }
+
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .5s; }
+.reveal.shown { opacity: 1; transform: none; }
+
+/* Custom cursor: orange ring with a centre dot */
+.cursor {
+  position: fixed; left: -18px; top: -18px; width: 36px; height: 36px; z-index: 100; pointer-events: none;
+  border: 2px solid var(--color-signal); border-radius: 50%; opacity: 0; transition: scale .2s, opacity .2s;
+  box-shadow: 0 0 0 1px var(--color-ink), inset 0 0 0 1px var(--color-ink);
+}
+.cursor::after { content: ""; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--color-signal); }
+.has-cursor, .has-cursor * { cursor: none; }
+.has-cursor textarea, .has-cursor input { cursor: auto; }
+
+.progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .progress { display: block; position: fixed; top: 0; left: 0; z-index: 40; width: 100%; height: 3px; background: var(--color-signal); transform-origin: left; animation: grow linear both; animation-timeline: scroll(); }
+}
+@keyframes grow { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* Layered glass: see-through fill, blur, a lit top edge and a soft shadow */
+.glass {
+  background: linear-gradient(145deg, rgb(232 228 212 / .09), rgb(232 228 212 / .03));
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgb(232 228 212 / .14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 24px 64px rgb(0 0 0 / .35);
+}
+
+/* Ambient light: large, soft glows behind the whole page */
+.ambient { position: fixed; inset: 0; z-index: -10; pointer-events: none;
+  background:
+    radial-gradient(48rem circle at 0% 24%, rgb(255 90 31 / .14), transparent 70%),
+    radial-gradient(40rem circle at 100% 64%, rgb(255 176 143 / .1), transparent 70%),
+    radial-gradient(48rem circle at 24% 100%, rgb(108 123 255 / .1), transparent 70%);
+}
+
+.float { animation: float 6s ease-in-out infinite alternate; }
+@keyframes float { to { transform: translateY(-16px); } }
+
+/* Review workspace: tighter structure & readability while keeping BriefReady's full visual identity */
+.workspace #input { max-width: 72rem; padding-top: 0; padding-bottom: 0; }
+.workspace #input textarea { min-height: 7.5rem; font-size: 0.875rem; line-height: 1.5rem; }
+.workspace #brief textarea[aria-label="Project brief"] { font-family: var(--font-sans); }
