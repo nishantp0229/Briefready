@@ -19,7 +19,7 @@ load_dotenv(Path(__file__).with_name(".env"))
 NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_MODEL = "openrouter/free"
 
@@ -296,7 +296,15 @@ IMPORTANT MISSING DETECTION RULES:
   with quote: null — NOT as UNCLEAR under "place orders
   online" — and add a matching question for each. Only
   include order management as MISSING if the client did
-  not request managing orders.
+  not request managing orders. When the request mentions
+  online ordering or selling online but says nothing
+  about payment or delivery/pickup, the answer MUST
+  contain one MISSING point for payment methods and one
+  for delivery/pickup; questions alone are not enough.
+  Never let a CONFIRMED "online ordering" point absorb
+  payment or delivery/pickup as mere details — if those
+  topics appear as questions, the MISSING points must
+  exist too.
 - Inventory management and stock tracking should be
   evaluated contextually. Do not automatically mark them
   missing for every online store; only flag them when
@@ -392,6 +400,12 @@ UNCLEAR EVIDENCE RULE:
 6. COVERAGE:
 - Identify all meaningful requirements in the request.
 - Do not combine unrelated requirements into one point.
+- When the client lists several explicit requirements in
+  one sentence or list (for example, asking that users
+  be able to do X, Y, and Z), create a separate atomic
+  point for each requirement, each with its own exact
+  quote. Never bundle multiple requested features into a
+  single point.
 - Avoid duplicate findings.
 - Do not invent features the client never requested.
 - A question or request for an estimate is not
@@ -400,6 +414,9 @@ UNCLEAR EVIDENCE RULE:
   of findings.
 
 7. MISSING COVERAGE CHECK (do this before answering):
+- If the client listed several features or abilities in
+  one sentence, ensure each one has its own point with
+  its own exact quote.
 - If a sentence contains a vague qualifier (such as
   "modern", "fast", "attractive", or "ASAP"), ensure
   there is a separate UNCLEAR finding quoting that exact
@@ -446,8 +463,27 @@ UNCLEAR EVIDENCE RULE:
   orders).
 - Avoid producing multiple findings that describe the
   same unresolved decision.
-- If you added a MISSING or UNCLEAR finding, ensure there
-  is at least one relevant follow-up question for it.
+
+QUESTIONS AND FINDINGS MUST AGREE (check both directions
+before returning):
+- Every important MISSING or UNCLEAR finding must have at
+  least one relevant clarification question.
+- Every question about an important undecided project
+  decision (such as payment methods, delivery or pickup,
+  or launch timing) must correspond to an existing
+  UNCLEAR or MISSING finding. If an important undecided
+  decision has a question but no finding, add the
+  appropriate finding (MISSING with quote: null when the
+  client never mentioned it) before returning.
+- A question that merely explores optional details of an
+  already CONFIRMED requirement does not need a separate
+  finding. But for online ordering or ecommerce projects,
+  payment methods, delivery, and pickup are NOT optional
+  details of the confirmed ordering requirement — they are
+  separate undecided decisions that each require a
+  MISSING finding (quote: null) when not mentioned.
+- Remove questions that are redundant or have no support
+  in any finding or clearly relevant optional detail.
 
 8. OUTPUT:
 - Every point must contain id, category, status, text, quote.
@@ -455,6 +491,12 @@ UNCLEAR EVIDENCE RULE:
 - Status must be exactly confirmed, unclear, or missing.
 - Priority must be exactly High, Medium, or Low.
 - Use unique IDs for points and questions.
+- FINAL CROSS-CHECK before returning: every question about
+  an important undecided decision must have a matching
+  MISSING or UNCLEAR point. If any is missing, add the
+  point first — a question about payment methods,
+  delivery, or pickup in an online ordering request must
+  never exist without its MISSING point (quote: null).
 - Return only the JSON object.
 """
 
@@ -527,6 +569,98 @@ def find_quote(source: str, quote: str) -> str | None:
         return source[index_map[start]:index_map[end] + 1]
 
     return _search(drop_punct=False) or _search(drop_punct=True)
+
+
+# Safe evidence recovery: when a model quote nearly matches the source but is
+# not exact, locate the source span with very high token overlap and remap the
+# quote to that exact span. Only fires at >=80% overlap for quotes with >=4
+# content words; otherwise the existing downgrade behaviour applies. Never
+# changes a point's status and never returns text absent from the source.
+_RECOVERY_MIN_TOKENS = 4
+_RECOVERY_MIN_OVERLAP = 0.8
+
+
+def _stem(token: str) -> str:
+    if len(token) > 5 and token.endswith("ing"):
+        return token[:-3]
+    if len(token) > 4 and token.endswith("ed"):
+        return token[:-2]
+    if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
+def _content_tokens(text: str) -> set[str]:
+    normalized, _ = _build_normalized_view(text, drop_punct=True)
+    return {_stem(t) for t in normalized.split() if len(t) >= 3}
+
+
+def _recover_quote(source: str, quote: str) -> str | None:
+    """Find the source sentence whose stemmed content words best overlap the
+    quote. Returns the exact source span only at >=80% overlap; otherwise None
+    (the caller keeps its existing safe downgrade behaviour)."""
+    wanted = _content_tokens(quote)
+    if len(wanted) < _RECOVERY_MIN_TOKENS:
+        return None
+
+    best_score = 0.0
+    best_span: str | None = None
+    span_start = 0
+    for i, ch in enumerate(source):
+        if ch in ".!?\n":
+            span = source[span_start:i + 1]
+            score = len(wanted & _content_tokens(span)) / len(wanted)
+            if score > best_score:
+                best_score = score
+                best_span = span
+            span_start = i + 1
+    span = source[span_start:]
+    score = len(wanted & _content_tokens(span)) / len(wanted)
+    if score > best_score:
+        best_score = score
+        best_span = span
+
+    if best_score < _RECOVERY_MIN_OVERLAP or best_span is None:
+        return None
+    return best_span.strip() or None
+
+
+# Last-resort evidence recovery for findings the model returned without a
+# usable quote. Requires ALL distinctive content words of the finding text to
+# appear in one source sentence (strict containment), so evidence is never
+# manufactured for hallucinated or vague findings. Reporting-language words
+# are excluded because finding texts are summaries, not verbatim quotes.
+_EVIDENCE_STOPWORDS = {
+    _stem(w) for w in (
+        "client customer user need want request require state ask the for and "
+        "their them this that should would could will have has been with from "
+        "into about please also well much many some they you your ours our we "
+        "us it its is are was were be to of in on at by as not has his her "
+    ).split()
+}
+_RECOVERY_MIN_DISTINCTIVE = 3
+
+
+def _recover_evidence(source: str, finding_text: str) -> str | None:
+    normalized, _ = _build_normalized_view(finding_text, drop_punct=True)
+    distinctive = {
+        _stem(t) for t in normalized.split()
+        if len(t) >= 3 and _stem(t) not in _EVIDENCE_STOPWORDS
+    }
+    if len(distinctive) < _RECOVERY_MIN_DISTINCTIVE:
+        return None
+
+    span_start = 0
+    best: str | None = None
+    for i, ch in enumerate(source):
+        if ch in ".!?\n":
+            span = source[span_start:i + 1]
+            if best is None and distinctive <= _content_tokens(span):
+                best = span
+            span_start = i + 1
+    if best is None and distinctive <= _content_tokens(source[span_start:]):
+        best = source[span_start:]
+    return best.strip() or None if best else None
 
 
 class JsonParseError(Exception):
@@ -614,6 +748,8 @@ def _call_provider_once(provider: ProviderConfig, api_key: str, user_text: str) 
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            # Explicit UA avoids Cloudflare bot-signature blocks (403/1010) on some providers.
+            "User-Agent": "BriefReady/2.2.0",
         },
         method="POST",
     )
@@ -639,6 +775,14 @@ def _verify_points(source_text: str, points: list[Point]) -> list[Point]:
             continue
 
         matched = find_quote(source_text, point.quote) if point.quote else None
+        if matched is None and point.quote:
+            matched = _recover_quote(source_text, point.quote)
+            if matched is not None:
+                print(f"QUOTE RECOVERY: {point.id} — quote remapped to an exact source span.")
+        if matched is None:
+            matched = _recover_evidence(source_text, point.text)
+            if matched is not None:
+                print(f"EVIDENCE RECOVERY: {point.id} — attached exact source sentence for the finding.")
         if matched is None:
             reason = "missing_quote" if point.quote is None else "unmatched_quote"
             quote_len = 0 if point.quote is None else len(point.quote)
@@ -652,6 +796,33 @@ def _verify_points(source_text: str, points: list[Point]) -> list[Point]:
         else:
             verified_points.append(point.model_copy(update={"quote": matched}))
     return verified_points
+
+
+# The model sometimes asks about an undecided decision without recording it
+# as a finding. Guard: if a question raises one of these topics and no point
+# covers it, add the MISSING finding. shortcut: only payment and delivery are
+# guarded, since those are the observed failures; extend the tuple if other
+# topics prove unreliable.
+# NOTE: bare "pay" is deliberately excluded from the coverage pattern — a
+# confirmed feature like "pay online" does not mean the payment METHOD is
+# decided, and must not block the guard.
+_QUESTION_TOPIC_GUARDS = (
+    (re.compile(r"payment|pay for|pay (?:via|with|through|using)", re.I), "Payment", "The payment method is not decided."),
+    (re.compile(r"deliver|pickup|pick-up|shipping", re.I), "Delivery", "Delivery or pickup arrangements are not decided."),
+)
+
+
+def _enforce_question_coverage(points: list[Point], questions: list[Question]) -> list[Point]:
+    """Add a MISSING finding when the model's own question raises an undecided decision no point covers."""
+    next_id = max((int(p.id[1:]) for p in points if p.id[1:].isdigit()), default=0) + 1
+    for pattern, category, text in _QUESTION_TOPIC_GUARDS:
+        if any(pattern.search(f"{p.category} {p.text}") for p in points):
+            continue
+        if any(pattern.search(q.text) for q in questions):
+            print(f"QUESTION COVERAGE GUARD: added MISSING {category} point.")
+            points.append(Point(id=f"p{next_id}", category=category, status="missing", text=text, quote=None))
+            next_id += 1
+    return points
 
 
 def analyze_with_fallback(user_text: str, providers: list[ProviderConfig]) -> AnalysisResponse:
@@ -696,7 +867,9 @@ def analyze_with_fallback(user_text: str, providers: list[ProviderConfig]) -> An
                 last_error = error
                 break
 
-            verified_points = _verify_points(user_text, result.points)
+            verified_points = _enforce_question_coverage(
+                _verify_points(user_text, result.points), result.questions
+            )
             print(f"[{provider.name}] Analysis succeeded (model={provider.model}).")
             return AnalysisResponse(points=verified_points, questions=result.questions)
 

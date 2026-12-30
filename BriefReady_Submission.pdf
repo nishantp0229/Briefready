@@ -1,0 +1,177 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+4 0 obj
+<< /Length 5619 >>
+stream
+1.000 0.353 0.122 rg 50.0 758.0 64 4 re f
+BT /F2 21.0 Tf 0.040 0.040 0.035 rg 50.0 740.0 Td (BriefReady -- Hackathon Submission) Tj ET
+BT /F1 9.5 Tf 0.400 0.400 0.380 rg 50.0 714.0 Td (Structured, evidence-backed project briefs  |  Hackathon Round 3 Submission) Tj ET
+BT /F2 13.5 Tf 0.820 0.250 0.050 rg 50.0 678.0 Td (1. Project Overview) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 661.0 Td (BriefReady turns informal, vague client requests \(emails, chats, rough notes\) into structured,) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 647.0 Td (evidence-backed project briefs before work begins. Freelancers and small teams paste a raw) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 633.0 Td (message and immediately see what is Confirmed, what is Unclear, and what is Missing--linked) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 619.0 Td (directly back to verbatim client quotes--alongside an interactive deliverables checklist,) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 605.0 Td (prioritized client follow-up questions, and an editable brief ready to copy or download.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 583.0 Td (- Repository: https://github.com/nishantp0229/Briefready) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 567.5 Td (- Problem Solved: Eliminates guesswork, hidden scope gaps, and rework caused by vague client) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 554.0 Td (   asks like "modern website ASAP" or "simple admin dashboard".) Tj ET
+BT /F2 13.5 Tf 0.820 0.250 0.050 rg 50.0 522.5 Td (2. Core Features) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 505.5 Td (1. Landing & Onboarding \(index.html\): Editorial dark/paper showcase explaining the workflow,) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 492.0 Td (   vague-request examples, and status taxonomy, with direct navigation to the review workspace.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 476.5 Td (2. Request Input \(RequestInput.jsx\): Live character counter \(12,000-char limit matching) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 463.0 Td (   backend\), sample loader \(Bakery website\), Clear action, Ctrl/Cmd+Enter submit, empty-input) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 449.5 Td (   validation, loading state, and error handling that preserves user text.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 434.0 Td (3. Linked Evidence Viewer & Analysis Overview \(SourcePanel.jsx + ReviewBoard.jsx\):) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 418.5 Td (- Proportional status bar, counts, percentages, and 1-line summary.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 403.0 Td (- All / Confirmed / Unclear / Missing filter pills with counts and empty states.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 387.5 Td (- Bidirectional hover + click-to-pin cross-highlighting \(useLinkedSelection.js\) linking) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 374.0 Td (   finding cards to verbatim <mark> quotes in the original request, including repeated-) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 360.5 Td (   quote placement and clickable chips for overlapping quotes.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 345.0 Td (4. Deliverables Checklist \(DeliverablesChecklist.jsx\): Extracted deliverables with completion) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 331.5 Td (   checkboxes, progress bar, In brief / Excluded toggles, and custom deliverable add/remove.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 316.0 Td (5. Client Questions Manager \(Questions.jsx\): All / High / Medium / Low priority filters, inline) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 302.5 Td (   editing, Pending / Answered toggles, custom questions, and priority-tagged Copy selected \(N\)) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 289.0 Td (   with an empty-selection guard.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 273.5 Td (6. Final Project Brief Editor \(BriefEditor.jsx\): Eight structured sections \(Project Overview,) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 260.0 Td (   Confirmed Requirements, Deliverables, Unclear Requirements, Missing Information, Client) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 246.5 Td (   Responsibilities, Questions for the Client, Definition of Done\), Structured and Markdown) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 233.0 Td (   modes, Synced / Unsaved edits indicator, non-destructive preservation of manual edits when) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 219.5 Td (   selections change, Copy brief, .md / .txt download, and Reset to generated.) Tj ET
+BT /F2 13.5 Tf 0.820 0.250 0.050 rg 50.0 188.0 Td (3. Architecture & Technology Stack) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 171.0 Td (- Frontend: React 19, JavaScript, Vite 7, Tailwind CSS v4 \(dual-entry multi-page build:) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 157.5 Td (   index.html + review.html\). No extra UI, routing, icon, or state libraries.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 142.0 Td (- Backend: Python, FastAPI, Uvicorn, Pydantic v2, python-dotenv \(backend/requirements.txt\).) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 126.5 Td (- AI Provider Chain \(automatic fallback\):) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 111.0 Td (1. NVIDIA NIM \(primary\): nvidia/nemotron-3.5-lightning-30b-a3b) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 95.5 Td (2. Groq \(backup 1\): openai/gpt-oss-120b) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 80.0 Td (3. OpenRouter \(backup 2\): openrouter/free) Tj ET
+0.82 0.80 0.76 RG 0.5 w 50 40 m 562 40 l S
+BT /F1 8.5 Tf 0.45 0.45 0.42 rg 50 26 Td (BriefReady  |  Page 1 of 3) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 5896 >>
+stream
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 740.0 Td (- REST Contract: POST {VITE_API_URL}/analyze with { "text": "..." } \(1-12000 chars\) returns {) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 726.5 Td (   points: [{ id, category, status, text, quote }], questions: [{ id, priority, text }] }.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 711.0 Td (- Security: All AI API keys stay strictly in backend/.env \(gitignored\); frontend only reads) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 697.5 Td (   VITE_API_URL. CORS_ORIGINS is env-configurable. Logs redact/omit keys, raw assistant output,) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 684.0 Td (   and client quotes.) Tj ET
+BT /F2 13.5 Tf 0.820 0.250 0.050 rg 50.0 652.5 Td (4. Three Meaningful Round 3 Improvements) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 635.5 Td (1. Atomic Requirement Extraction & Bidirectional Question-Coverage Guard) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 622.0 Td (   \(_enforce_question_coverage\)) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 606.5 Td (- Updated SYSTEM_INSTRUCTION so multi-feature sentences emit separate atomic findings with) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 593.0 Td (   individual exact quotes instead of bundling unrelated requirements.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 577.5 Td (- Added deterministic _enforce_question_coverage\(\) post-processing ensuring that if the) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 564.0 Td (   model asks about undecided payment methods or delivery/pickup in an online ordering) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 550.5 Td (   request without recording a matching finding, a MISSING finding \(quote: null\) is added) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 537.0 Td (   automatically--without falsely treating "pay online" as a decided payment method.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 521.5 Td (2. Multi-Stage Safe Evidence Verification & Quote Recovery \(find_quote, _recover_quote,) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 508.0 Td (   _recover_evidence\)) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 492.5 Td (- Both backend and frontend normalize curly/straight quotes, dashes, whitespace, and) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 479.0 Td (   harmless punctuation \(.,;:!?\) while returning the exact original substring from the) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 465.5 Td (   client request.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 450.0 Td (- Added conservative recovery in _verify_points\(\): _recover_quote\(\) remaps near-miss) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 436.5 Td (   quotes only at >=80% stemmed content-word overlap \(>=4 tokens\), and _recover_evidence\(\)) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 423.0 Td (   attaches an exact source sentence only when all distinctive content words appear in one) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 409.5 Td (   sentence. Unmatched quotes downgrade safely with client-text-free diagnostics) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 396.0 Td (   \(reason=missing_quote|unmatched_quote\).) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 380.5 Td (3. Production-Ready Multi-Provider Fallback & Hardening) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 365.0 Td (- Implemented ProviderConfig / analyze_with_fallback\(\) across NVIDIA -> Groq -> OpenRouter,) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 351.5 Td (   updated Groq default to openai/gpt-oss-120b, added User-Agent: BriefReady/2.2.0 to) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 338.0 Td (   prevent Cloudflare 403/1010 blocks, restricted NVIDIA key rotation to 401/403 only) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 324.5 Td (   \(moving straight to Groq on 429\), separated JSON parse errors from Pydantic schema) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 311.0 Td (   validation errors, added backend/requirements.txt, env-configurable CORS_ORIGINS,) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 297.5 Td (   maxLength={12000} on the frontend textarea, and AbortController timeout + response) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 284.0 Td (   validation in src/lib/api.js.) Tj ET
+BT /F2 13.5 Tf 0.820 0.250 0.050 rg 50.0 252.5 Td (5. Testing & Verification Results) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 235.5 Td (- Stage 3 Regression Tests \(prior stage\): Six live regression runs across bakery, photography) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 222.0 Td (   studio, clothing ecommerce, and complex management system passed.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 206.5 Td (- Stage 4 Backend Fallback & Reliability Suite \(mocked, venv/bin/python + TestClient\): 9/9) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 193.0 Td (   PASS) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 177.5 Td (- Provider order, default models \(nvidia/nemotron-3.5-lightning-30b-a3b, openai/gpt-) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 164.0 Td (   oss-120b, openrouter/free\), and 3 NVIDIA key slots) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 148.5 Td (- Primary NVIDIA call with User-Agent: BriefReady/2.2.0, chat_template_kwargs, and) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 135.0 Td (   _enforce_question_coverage) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 119.5 Td (- NVIDIA 429 -> Groq \(no NVIDIA key rotation, clean payload without chat_template_kwargs\)) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 104.0 Td (- NVIDIA 401/403 rotates keys #1 -> #2 -> #3 with zero key leaks) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 88.5 Td (- NVIDIA 503 -> Groq 429 -> OpenRouter) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 73.0 Td (- Malformed JSON -> schema error -> OpenRouter \(no raw assistant text logged\)) Tj ET
+0.82 0.80 0.76 RG 0.5 w 50 40 m 562 40 l S
+BT /F1 8.5 Tf 0.45 0.45 0.42 rg 50 26 Td (BriefReady  |  Page 2 of 3) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 3462 >>
+stream
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 740.0 Td (- All-fail 502, no-keys 500, empty/oversized 422, unrelated TypeError propagation) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 724.5 Td (- _recover_quote & _recover_evidence positive/negative checks) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 709.0 Td (- Default & comma-separated CORS_ORIGINS parsing) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 693.5 Td (- Stage 5 Frontend Build & Logic:) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 678.0 Td (- npm run build: PASS \(50 modules, 1.05s\)) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 662.5 Td (- Local vite preview HTTP checks: GET / -> 200, GET /review.html -> 200 \(both render) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 649.0 Td (   id="root"\)) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 633.5 Td (- Node logic checks: verifyQuotes, deliverables progress, question formatting/exclusions,) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 620.0 Td (   and brief section generation PASS) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 604.5 Td (- Stage 6 Security Scan:) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 589.0 Td (- git check-ignore -v .env backend/.env: both ignored) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 573.5 Td (- Regex scan of src/, dist/, README.md, backend/.env.example, and backend/main.py: no) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 64.0 560.0 Td (   secret patterns found) Tj ET
+BT /F2 13.5 Tf 0.820 0.250 0.050 rg 50.0 528.5 Td (6. Known Limitations & Honest Notes) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 511.5 Td (- No client-side persistence: Reloading review.html resets pasted input, findings, checklist) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 498.0 Td (   progress, and brief edits \(useState only\).) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 482.5 Td (- Automated browser testing: Not executed in this environment because headless Chrome/Firefox) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 469.0 Td (   DevTools automation was unavailable. Manual visual verification in a desktop/mobile browser) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 455.5 Td (   is recommended.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 440.0 Td (- LLM variability: Live model outputs can vary slightly between runs; quote verification and) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 426.5 Td (   _enforce_question_coverage guard the core failure modes.) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 411.0 Td (- Pre-existing landing page detail: Accordion.jsx on the marketing landing page lacks keyboard) Tj ET
+BT /F1 9.8 Tf 0.140 0.150 0.130 rg 50.0 397.5 Td (   tabIndex/key handler polish and was left untouched to preserve the completed landing page.) Tj ET
+BT /F2 13.5 Tf 0.820 0.250 0.050 rg 50.0 366.0 Td (7. Team & AI Disclosure) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 349.0 Td (Initial frontend structure generated with AI assistance \(Claude\). Visual styling follows the) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 335.0 Td (team's WatchTogether aesthetic using hand-written CSS inspired by Aceternity UI and Magic UI) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 321.0 Td (patterns. Development, debugging, testing, and Round 3 hardening performed iteratively with AI) Tj ET
+BT /F1 10.0 Tf 0.140 0.150 0.130 rg 50.0 307.0 Td (coding assistants.) Tj ET
+0.82 0.80 0.76 RG 0.5 w 50 40 m 562 40 l S
+BT /F1 8.5 Tf 0.45 0.45 0.42 rg 50 26 Td (BriefReady  |  Page 3 of 3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000283 00000 n 
+0000005954 00000 n 
+0000006090 00000 n 
+0000012038 00000 n 
+0000012174 00000 n 
+0000015688 00000 n 
+0000015824 00000 n 
+trailer
+<< /Size 11 /Root 10 0 R >>
+startxref
+15874
+%%EOF
