@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { SAMPLE_REQUEST } from '../data/sample.js'
 
+const MAX_REQUEST_LENGTH = 12000
+
 export default function RequestInput({ text, setText, onAnalyze, loading, error, onClear }) {
   const [validation, setValidation] = useState('')
   const trimmed = text.trim()
@@ -50,14 +52,18 @@ export default function RequestInput({ text, setText, onAnalyze, loading, error,
                 Paste the chat, email or brief exactly as your client wrote it.
               </p>
             </div>
-            <span className="text-xs text-paper/50 tabular-nums" aria-live="polite">
-              {text.length} {text.length === 1 ? 'character' : 'characters'}
+            <span
+              className={`text-xs tabular-nums ${text.length >= MAX_REQUEST_LENGTH - 500 ? 'text-unclear' : 'text-paper/50'}`}
+              aria-live="polite"
+            >
+              {text.length} / {MAX_REQUEST_LENGTH} characters
             </span>
           </div>
 
           <textarea
             id="request"
             rows={5}
+            maxLength={MAX_REQUEST_LENGTH}
             value={text}
             onChange={handleChange}
             placeholder="Paste the chat or email here…"

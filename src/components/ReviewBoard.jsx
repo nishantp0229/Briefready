@@ -120,11 +120,10 @@ export default function ReviewBoard({ points, activeId, setActiveId, pinnedId, s
             type="button"
             aria-pressed={filter === 'all'}
             onClick={() => setFilter('all')}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-              filter === 'all'
-                ? 'border-signal bg-signal/15 text-paper'
-                : 'border-line bg-panel text-paper/70 hover:border-paper/40 hover:text-paper'
-            }`}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${filter === 'all'
+              ? 'border-signal bg-signal/15 text-paper'
+              : 'border-line bg-panel text-paper/70 hover:border-paper/40 hover:text-paper'
+              }`}
           >
             All <span className="ml-1 opacity-75 tabular-nums">{total}</span>
           </button>
@@ -137,11 +136,10 @@ export default function ReviewBoard({ points, activeId, setActiveId, pinnedId, s
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(key)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                  active
-                    ? meta.activeFilter
-                    : 'border-line bg-panel text-paper/70 hover:border-paper/40 hover:text-paper'
-                }`}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${active
+                  ? meta.activeFilter
+                  : 'border-line bg-panel text-paper/70 hover:border-paper/40 hover:text-paper'
+                  }`}
               >
                 {meta.label} <span className="ml-1 opacity-75 tabular-nums">{counts[key]}</span>
               </button>
@@ -202,9 +200,8 @@ export default function ReviewBoard({ points, activeId, setActiveId, pinnedId, s
                                   selectCard(p.id)
                                 }
                               }}
-                              className={`spotlight flex h-full cursor-pointer flex-col rounded-xl border p-4 transition-colors ${meta.border} ${
-                                isActive ? 'bg-line ring-1 ring-paper/60' : 'bg-panel'
-                              }`}
+                              className={`spotlight flex h-full cursor-pointer flex-col rounded-xl border p-4 transition-colors ${meta.border} ${isActive ? 'bg-line ring-1 ring-paper/60' : 'bg-panel'
+                                }`}
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className={`text-xs font-semibold uppercase tracking-wider ${meta.text}`}>

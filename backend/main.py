@@ -155,6 +155,19 @@ Examples:
 - "Customers should be able to book appointments."
 - "The website must have a contact page."
 
+Explicitly requested product catalogue browsing (including
+cakes, pastries, and other products or items the business
+sells) is CONFIRMED. An admin dashboard with explicitly
+stated responsibilities (such as managing orders and
+updating products) is CONFIRMED — do not downgrade it to
+UNCLEAR. An explicitly stated approximate budget (such as
+"around ₹50,000") is CONFIRMED as an approximate budget;
+do not treat it as MISSING, and ask separately about the
+final budget limit or flexibility only when useful.
+
+Copy evidence quotes verbatim from the client's request
+(no ellipsis or paraphrasing).
+
 If the client explicitly requests something, keep that
 requirement CONFIRMED even when its meaning or internal
 details are incomplete. Do not downgrade the requested
@@ -258,10 +271,20 @@ development, cost, timeline or delivery.
 
 IMPORTANT MISSING DETECTION RULES:
 
+- If the client explicitly says a launch date is not
+  finalized, TBD, or undecided, classify it as UNCLEAR
+  with the exact supporting quote. Only classify launch
+  timing as MISSING (quote: null) when no launch timing
+  is mentioned at all.
 - If the client asks how long the project will take,
   this is a request for an estimate, NOT a launch deadline.
-- If no target launch date is provided and timing is
-  relevant, identify the target launch date as missing.
+- If no target launch date is provided at all and timing
+  is relevant, identify the target launch date as missing.
+- If the client states an approximate budget (such as
+  "around ₹50,000"), keep it CONFIRMED as an approximate
+  budget and do NOT mark budget as MISSING. Ask separately
+  about the final budget limit or flexibility only when
+  useful.
 - If the client asks for online payments, but does not
   specify a payment method, identify the payment method
   as missing.
@@ -392,11 +415,16 @@ UNCLEAR EVIDENCE RULE:
   details later, ensure there is a MISSING finding
   (quote: null) that explicitly acknowledges the promise
   and timeframe.
+- If the client explicitly says the launch date is not
+  finalized, TBD, or undecided, classify it as UNCLEAR
+  with the exact supporting quote (NOT MISSING).
+- If the client explicitly stated an approximate budget
+  (e.g., "around ₹50,000"), keep it CONFIRMED as an
+  approximate budget (NOT MISSING).
 - If the client requested an admin dashboard to manage
-  orders, order management is CONFIRMED — do NOT create a
-  separate MISSING finding saying order management or
-  admin scope is unspecified (unspecified dashboard
-  responsibilities may be UNCLEAR if justified). Only
+  orders (and/or update products), those stated
+  responsibilities are CONFIRMED — do NOT downgrade them
+  to UNCLEAR or duplicate them as MISSING. Only
   flag genuinely unresolved decisions separately as
   MISSING (such as payment methods, delivery or pickup
   options, or cancellation policies — NOT bundled into an
@@ -431,26 +459,36 @@ UNCLEAR EVIDENCE RULE:
 """
 
 
-def find_quote(source: str, quote: str) -> str | None:
-    """Return the exact substring of source matching quote, ignoring case and whitespace differences."""
-    if not source or not quote:
-        return None
+_QUOTE_CHAR_MAP = str.maketrans({
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201a": "'",
+    "\u201b": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u201e": '"',
+    "\u201f": '"',
+    "\u2013": "-",
+    "\u2014": "-",
+})
+_OUTER_PUNCT = "\"'`.,;:!?()[]"
+_HARMLESS_PUNCT = set(".,;:!?")
 
-    wanted = re.sub(r"\s+", " ", quote).strip().lower()
-    if not wanted:
-        return None
 
+def _build_normalized_view(text: str, drop_punct: bool = False) -> tuple[str, list[int]]:
     chars: list[str] = []
     index_map: list[int] = []
     last_was_space = True
-    for i, ch in enumerate(source):
-        if ch.isspace():
+    for i, ch in enumerate(text):
+        mapped = ch.translate(_QUOTE_CHAR_MAP)
+        treat_as_space = mapped.isspace() or (drop_punct and mapped in _HARMLESS_PUNCT)
+        if treat_as_space:
             if not last_was_space:
                 chars.append(" ")
                 index_map.append(i)
             last_was_space = True
         else:
-            for lowered in ch.lower():
+            for lowered in mapped.lower():
                 chars.append(lowered)
                 index_map.append(i)
             last_was_space = False
@@ -459,13 +497,36 @@ def find_quote(source: str, quote: str) -> str | None:
         chars.pop()
         index_map.pop()
 
-    normalized = "".join(chars)
-    start = normalized.find(wanted)
-    if start == -1:
+    return "".join(chars), index_map
+
+
+def find_quote(source: str, quote: str) -> str | None:
+    """Return the exact substring of source matching quote, tolerating case, curly quotes, whitespace, and harmless punctuation."""
+    if not source or not quote:
         return None
 
-    end = start + len(wanted) - 1
-    return source[index_map[start]:index_map[end] + 1]
+    def _search(drop_punct: bool) -> str | None:
+        norm_quote, _ = _build_normalized_view(quote, drop_punct=drop_punct)
+        wanted = norm_quote.strip(_OUTER_PUNCT + " ")
+        if not wanted:
+            return None
+
+        normalized, index_map = _build_normalized_view(source, drop_punct=drop_punct)
+        if drop_punct:
+            pattern = r"(?<!\w)" + re.escape(wanted) + r"(?!\w)"
+            match = re.search(pattern, normalized)
+            if not match:
+                return None
+            start, end = match.start(), match.end() - 1
+        else:
+            start = normalized.find(wanted)
+            if start == -1:
+                return None
+            end = start + len(wanted) - 1
+
+        return source[index_map[start]:index_map[end] + 1]
+
+    return _search(drop_punct=False) or _search(drop_punct=True)
 
 
 class JsonParseError(Exception):
@@ -579,8 +640,12 @@ def _verify_points(source_text: str, points: list[Point]) -> list[Point]:
 
         matched = find_quote(source_text, point.quote) if point.quote else None
         if matched is None:
-            if point.quote is not None:
-                print(f"INVALID QUOTE: {point.id} | Status: {point.status}")
+            reason = "missing_quote" if point.quote is None else "unmatched_quote"
+            quote_len = 0 if point.quote is None else len(point.quote)
+            print(
+                f"QUOTE VERIFICATION DOWNGRADE: {point.id} | "
+                f"original_status={point.status} | reason={reason} | quote_len={quote_len}"
+            )
             verified_points.append(
                 point.model_copy(update={"status": "unclear", "quote": None})
             )

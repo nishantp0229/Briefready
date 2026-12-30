@@ -1,10 +1,93 @@
+const QUOTE_CHAR_MAP = {
+  '\u2018': "'",
+  '\u2019': "'",
+  '\u201a': "'",
+  '\u201b': "'",
+  '\u201c': '"',
+  '\u201d': '"',
+  '\u201e': '"',
+  '\u201f': '"',
+  '\u2013': '-',
+  '\u2014': '-',
+}
+const HARMLESS_PUNCT = /[.,;:!?]/
+const OUTER_PUNCT = /^["'`.,;:!?()[\]\s]+|["'`.,;:!?()[\]\s]+$/g
+
+function buildNormalizedView(text, dropPunct = false) {
+  const chars = []
+  const indexMap = []
+  let lastWasSpace = true
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i]
+    const mapped = QUOTE_CHAR_MAP[ch] ?? ch
+    const treatAsSpace = /\s/.test(mapped) || (dropPunct && HARMLESS_PUNCT.test(mapped))
+    if (treatAsSpace) {
+      if (!lastWasSpace) {
+        chars.push(' ')
+        indexMap.push(i)
+      }
+      lastWasSpace = true
+    } else {
+      for (const lowered of mapped.toLowerCase()) {
+        chars.push(lowered)
+        indexMap.push(i)
+      }
+      lastWasSpace = false
+    }
+  }
+  if (chars.length && chars[chars.length - 1] === ' ') {
+    chars.pop()
+    indexMap.pop()
+  }
+  return { normalized: chars.join(''), indexMap }
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+// Find the exact wording in the request matching a quote (case, curly quotes, whitespace, harmless punctuation).
+function findQuote(source, quote) {
+  if (typeof source !== 'string' || typeof quote !== 'string') return null
+
+  const search = (dropPunct) => {
+    const wanted = buildNormalizedView(quote, dropPunct).normalized.replace(OUTER_PUNCT, '')
+    if (!wanted) return null
+
+    const { normalized, indexMap } = buildNormalizedView(source, dropPunct)
+    let start = -1
+    let end = -1
+    if (dropPunct) {
+      const match = new RegExp(`(?<!\\w)${escapeRegExp(wanted)}(?!\\w)`).exec(normalized)
+      if (!match) return null
+      start = match.index
+      end = match.index + match[0].length - 1
+    } else {
+      start = normalized.indexOf(wanted)
+      if (start === -1) return null
+      end = start + wanted.length - 1
+    }
+    return source.slice(indexMap[start], indexMap[end] + 1)
+  }
+
+  return search(false) || search(true)
+}
+
 // An AI can invent quotes. A "confirmed" point must quote words that are really in the request.
 export function verifyQuotes(result, original) {
-  const source = original.toLowerCase()
+  if (!result || typeof result !== 'object' || !Array.isArray(result.points)) {
+    throw new Error('The analysis response was incomplete. Please try again.')
+  }
+  const source = typeof original === 'string' ? original : ''
   const points = result.points.map((p) => {
+    if (!p || typeof p !== 'object') {
+      throw new Error('The analysis response contained an invalid finding. Please try again.')
+    }
     if (p.status === 'missing') return { ...p, quote: null }
-    const found = p.quote && source.includes(p.quote.toLowerCase())
-    return found ? p : { ...p, status: 'unclear', quote: null }
+    const matched = p.quote ? findQuote(source, p.quote) : null
+    return matched === null
+      ? { ...p, status: 'unclear', quote: null }
+      : { ...p, quote: matched }
   })
   return { ...result, points }
 }
