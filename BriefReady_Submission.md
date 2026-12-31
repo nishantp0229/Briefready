@@ -1,67 +1,211 @@
-# BriefReady — Hackathon Submission
+**CodeofDuty Hackathon** · Round 2 · The Build
 
-## 1. Project Overview
-**BriefReady** turns informal, vague client requests (emails, chats, rough notes) into structured, evidence-backed project briefs before work begins. Freelancers and small teams paste a raw message and immediately see what is **Confirmed**, what is **Unclear**, and what is **Missing**—linked directly back to verbatim client quotes—alongside an interactive deliverables checklist, prioritized client follow-up questions, and an editable brief ready to copy or download.
+# BriefReady
 
-- **Repository**: https://github.com/nishantp0229/Briefready
-- **Problem Solved**: Eliminates guesswork, hidden scope gaps, and rework caused by vague client asks like *"modern website ASAP"* or *"simple admin dashboard"*.
+Turn vague client requests into clear project plans.
 
-## 2. Core Features
-1. **Landing & Onboarding (`index.html`)**: Editorial dark/paper showcase explaining the workflow, vague-request examples, and status taxonomy, with direct navigation to the review workspace.
-2. **Request Input (`RequestInput.jsx`)**: Live character counter (`12,000`-char limit matching backend), sample loader (`Bakery website`), `Clear` action, `Ctrl/Cmd+Enter` submit, empty-input validation, loading state, and error handling that preserves user text.
-3. **Linked Evidence Viewer & Analysis Overview (`SourcePanel.jsx` + `ReviewBoard.jsx`)**:
-   - Proportional status bar, counts, percentages, and 1-line summary.
-   - `All` / `Confirmed` / `Unclear` / `Missing` filter pills with counts and empty states.
-   - Bidirectional hover + click-to-pin cross-highlighting (`useLinkedSelection.js`) linking finding cards to verbatim `<mark>` quotes in the original request, including repeated-quote placement and clickable chips for overlapping quotes.
-4. **Deliverables Checklist (`DeliverablesChecklist.jsx`)**: Extracted deliverables with completion checkboxes, progress bar, `In brief` / `Excluded` toggles, and custom deliverable add/remove.
-5. **Client Questions Manager (`Questions.jsx`)**: `All` / `High` / `Medium` / `Low` priority filters, inline editing, `Pending` / `Answered` toggles, custom questions, and priority-tagged `Copy selected (N)` with an empty-selection guard.
-6. **Final Project Brief Editor (`BriefEditor.jsx`)**: Eight structured sections (`Project Overview`, `Confirmed Requirements`, `Deliverables`, `Unclear Requirements`, `Missing Information`, `Client Responsibilities`, `Questions for the Client`, `Definition of Done`), **Structured** and **Markdown** modes, `Synced` / `Unsaved edits` indicator, non-destructive preservation of manual edits when selections change, `Copy brief`, `.md` / `.txt` download, and `Reset to generated`.
+> A client writes:
+>
+> “We need a modern website for our bakery, ASAP. It should have a menu page and a contact form.”
+>
+> **Confirmed** say it back · **Unclear** ask what they mean · **Missing** who writes the content?
 
-## 3. Architecture & Technology Stack
-- **Frontend**: React 19, JavaScript, Vite 7, Tailwind CSS v4 (dual-entry multi-page build: `index.html` + `review.html`). No extra UI, routing, icon, or state libraries.
-- **Backend**: Python, FastAPI, Uvicorn, Pydantic v2, `python-dotenv` (`backend/requirements.txt`).
-- **AI Provider Chain (automatic fallback)**:
-  1. **NVIDIA NIM** (primary): `nvidia/nemotron-3.5-lightning-30b-a3b`
-  2. **Groq** (backup 1): `openai/gpt-oss-120b`
-  3. **OpenRouter** (backup 2): `openrouter/free`
-- **REST Contract**: `POST {VITE_API_URL}/analyze` with `{ "text": "..." }` (`1`–`12000` chars) returns `{ points: [{ id, category, status, text, quote }], questions: [{ id, priority, text }] }`.
-- **Security**: All AI API keys stay strictly in `backend/.env` (gitignored); frontend only reads `VITE_API_URL`. `CORS_ORIGINS` is env-configurable. Logs redact/omit keys, raw assistant output, and client quotes.
+**Team CRUX**
+Nishant · Backend Developer
+31 December 2026
 
-## 4. Three Meaningful Round 3 Improvements
-1. **Atomic Requirement Extraction & Bidirectional Question-Coverage Guard (`_enforce_question_coverage`)**
-   - Updated `SYSTEM_INSTRUCTION` so multi-feature sentences emit separate atomic findings with individual exact quotes instead of bundling unrelated requirements.
-   - Added deterministic `_enforce_question_coverage()` post-processing ensuring that if the model asks about undecided payment methods or delivery/pickup in an online ordering request without recording a matching finding, a `MISSING` finding (`quote: null`) is added automatically—without falsely treating `"pay online"` as a decided payment method.
-2. **Multi-Stage Safe Evidence Verification & Quote Recovery (`find_quote`, `_recover_quote`, `_recover_evidence`)**
-   - Both backend and frontend normalize curly/straight quotes, dashes, whitespace, and harmless punctuation (`.,;:!?`) while returning the **exact original substring** from the client request.
-   - Added conservative recovery in `_verify_points()`: `_recover_quote()` remaps near-miss quotes only at ≥80% stemmed content-word overlap (≥4 tokens), and `_recover_evidence()` attaches an exact source sentence only when **all** distinctive content words appear in one sentence. Unmatched quotes downgrade safely with client-text-free diagnostics (`reason=missing_quote|unmatched_quote`).
-3. **Production-Ready Multi-Provider Fallback & Hardening**
-   - Implemented `ProviderConfig` / `analyze_with_fallback()` across `NVIDIA → Groq → OpenRouter`, updated Groq default to `openai/gpt-oss-120b`, added `User-Agent: BriefReady/2.2.0` to prevent Cloudflare `403/1010` blocks, restricted NVIDIA key rotation to `401/403` only (moving straight to Groq on `429`), separated JSON parse errors from Pydantic schema validation errors, added `backend/requirements.txt`, env-configurable `CORS_ORIGINS`, `maxLength={12000}` on the frontend textarea, and `AbortController` timeout + response validation in `src/lib/api.js`.
+- **Live app:** <https://briefready-frontend-zeta.vercel.app/>
+- **Backend:** <https://briefready-backend-sage.vercel.app/>
+- **Source:** <https://github.com/nishantp0229/Briefready>
 
-## 5. Testing & Verification Results
-- **Stage 3 Regression Tests (prior stage)**: Six live regression runs across bakery, photography studio, clothing ecommerce, and complex management system passed.
-- **Stage 4 Backend Fallback & Reliability Suite (mocked, `venv/bin/python` + `TestClient`)**: `9/9 PASS`
-  - Provider order, default models (`nvidia/nemotron-3.5-lightning-30b-a3b`, `openai/gpt-oss-120b`, `openrouter/free`), and 3 NVIDIA key slots
-  - Primary NVIDIA call with `User-Agent: BriefReady/2.2.0`, `chat_template_kwargs`, and `_enforce_question_coverage`
-  - NVIDIA `429` → Groq (no NVIDIA key rotation, clean payload without `chat_template_kwargs`)
-  - NVIDIA `401`/`403` rotates keys `#1 → #2 → #3` with zero key leaks
-  - NVIDIA `503` → Groq `429` → OpenRouter
-  - Malformed JSON → schema error → OpenRouter (no raw assistant text logged)
-  - All-fail `502`, no-keys `500`, empty/oversized `422`, unrelated `TypeError` propagation
-  - `_recover_quote` & `_recover_evidence` positive/negative checks
-  - Default & comma-separated `CORS_ORIGINS` parsing
-- **Stage 5 Frontend Build & Logic**:
-  - `npm run build`: **PASS** (`50` modules, `1.05s`)
-  - Local `vite preview` HTTP checks: `GET /` → `200`, `GET /review.html` → `200` (both render `id="root"`)
-  - Node logic checks: `verifyQuotes`, deliverables progress, question formatting/exclusions, and brief section generation **PASS**
-- **Stage 6 Security Scan**:
-  - `git check-ignore -v .env backend/.env`: **both ignored**
-  - Regex scan of `src/`, `dist/`, `README.md`, `backend/.env.example`, and `backend/main.py`: **no secret patterns found**
+| 9/9 | 6/6 | 3 | 1 of 3 |
+|---|---|---|---|
+| mocked provider tests passed | requirement regression tests passed | AI providers in a fallback chain | Round 3 commitments already implemented |
 
-## 6. Known Limitations & Honest Notes
-- **No client-side persistence**: Reloading `review.html` resets pasted input, findings, checklist progress, and brief edits (`useState` only).
-- **Automated browser testing**: Not executed in this environment because headless Chrome/Firefox DevTools automation was unavailable. Manual visual verification in a desktop/mobile browser is recommended.
-- **LLM variability**: Live model outputs can vary slightly between runs; quote verification and `_enforce_question_coverage` guard the core failure modes.
-- **Pre-existing landing page detail**: `Accordion.jsx` on the marketing landing page lacks keyboard `tabIndex`/key handler polish and was left untouched to preserve the completed landing page.
+## 01 Problem and motivation
 
-## 7. Team & AI Disclosure
-Initial frontend structure generated with AI assistance (Claude). Visual styling follows the team's WatchTogether aesthetic using hand-written CSS inspired by Aceternity UI and Magic UI patterns. Development, debugging, testing, and Round 3 hardening performed iteratively with AI coding assistants.
+Freelancers, independent developers and small teams often receive project requests by chat or email. Pages, features, content, deadline or the definition of done may be missing. When the builder guesses, the two sides can end up expecting different results, and the cost appears later as rework, delay or unpaid changes.
+
+### What published research says
+
+- Incomplete or hidden requirements were the most cited problem in Austria (9 of 14) and tied second in Brazil (31 of 74) in the NaPiRE survey.
+- 52% of projects completed in the previous 12 months had scope creep or uncontrolled scope changes (PMI, Pulse of the Profession, 2018).
+
+These studies cover software and business projects in general, not only freelance websites.
+
+## 02 Our solution
+
+BriefReady is for developers and freelancers who scope their own work. Paste a client's request and it separates what was said from what still needs an answer, then helps turn that into questions, deliverables and a brief you can edit.
+
+### Before and after
+
+*An illustrative example of intended output, written by us. It is not a capture from the application.*
+
+“We need a modern website for our bakery, ASAP. It should have a menu page and a contact form.”
+
+| Status | Finding | Evidence |
+|---|---|---|
+| Confirmed | Website for a bakery, with a menu page and contact form | “website for our bakery”, “a menu page and a contact form” |
+| Unclear | Visual style | “modern” |
+| Unclear | Deadline | “ASAP” |
+| Missing | Who provides text and photos | Not stated |
+| Missing | Definition of done | Not stated |
+
+**First questions to send:** When do you need it by? Who will provide the menu, text and photos? What must work for you to call it finished?
+
+## 03 What works today: the Round 2 MVP
+
+| Feature | What you can do |
+|---|---|
+| Request input | Paste a client request and start the analysis |
+| Requirement classification | See Confirmed, Unclear and Missing findings |
+| Evidence highlighting | Link a finding to its phrase in the original request |
+| Deliverables checklist | Track completion, include or exclude items, add your own |
+| Client questions | Prioritise, filter, edit, track and add questions |
+| Editable project brief | Generate and edit a brief in structured or Markdown view |
+| Copy and export | Copy the brief, or download it as Markdown or text |
+
+Also included: input validation (non-empty, up to 12,000 characters), sample request loading, a keyboard shortcut to submit, finding filters and analysis counts, and AI provider fallback.
+
+Browser interactions, mobile layouts and downloads have not all been tested; see section 6.
+
+## 04 Technical architecture
+
+```mermaid
+flowchart TD
+    A["Client request<br>Pasted by the user"] --> B["React frontend<br>Input, results, brief editing"]
+    B -->|"POST /analyze · JSON"| C["FastAPI backend<br>Input validation · response validation · evidence checks"]
+    C --> D["NVIDIA NIM<br>primary"]
+    D -->|fallback| E["Groq<br>second"]
+    E -->|fallback| F["OpenRouter<br>third"]
+    D --> G["Validated analysis → project brief<br>Returned to the frontend for review"]
+    E --> G
+    F --> G
+```
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite, Tailwind CSS v4, JavaScript |
+| Backend | Python, FastAPI; REST with JSON |
+| Hosting | Vercel, with separate frontend and backend projects |
+| Source control | Git and GitHub |
+
+| Order | Provider | Configured model |
+|---|---|---|
+| 1 | NVIDIA NIM | `nvidia/nemotron-3.5-lightning-30b-a3b` |
+| 2 | Groq | `openai/gpt-oss-120b` |
+| 3 | OpenRouter | `openrouter/free` |
+
+The backend calls chat-completion APIs over HTTP. Fallback happens on eligible errors and failures. `openrouter/free` is an alias, so it does not identify one fixed model.
+
+## 05 How the analysis works, and what we improved
+
+| Step | Detail |
+|---|---|
+| Request | Client's words |
+| Input check | 1 to 12,000 characters |
+| AI analysis | Atomic items, classified |
+| Verification | Quotes and structure |
+| Brief | Questions, deliverables |
+
+| Improvement | The problem | What changed |
+|---|---|---|
+| Atomic requirement extraction | Several requirements bundled into one finding | They are separated, so each can be checked and questioned on its own |
+| Evidence verification and recovery | Weak link between a finding and the client's words | Quotes are checked against the request, with recovery to reconnect findings to source wording |
+| Coverage checks | Important decisions left out | Targeted checks cover topics such as payment and delivery or pickup for relevant online-ordering requests |
+| Question consistency | Questions drifting from the findings | Client questions are aligned with the identified gaps |
+| Response validation | Malformed AI output | Structure is validated before results are returned |
+| Provider fallback | One service failing or hitting limits | NVIDIA NIM, then Groq, then OpenRouter |
+
+**About accuracy.** These changes make results easier to check and failures easier to handle. We have not benchmarked classification accuracy, so we quote no accuracy figure. A matching quote proves the words appear in the request, not that they were understood correctly. The user reviews every finding.
+
+**Security measures:** AI credentials are used by the backend, not the frontend; the backend rotates NVIDIA API keys on authentication failures; logging is designed to avoid exposing secrets or client text; and production CORS allows the actual frontend origin.
+
+## 06 Testing and results
+
+### Automated
+
+| Test group | Coverage | Result |
+|---|---|---|
+| Mocked provider tests, no live API credits used | Fallback, authentication errors, rate limits, server errors, malformed responses, missing keys, validation failures | 9/9 passed |
+| Requirement regression tests | Classification and evidence handling | 6/6 passed |
+| Frontend logic checks | Quote verification, deliverables, questions, brief generation | Passed |
+| Production build | `npm run build` | Successful |
+| Vite preview | Main page and review page | HTTP 200 |
+
+### Production API
+
+| Check | Result |
+|---|---|
+| Backend root endpoint | HTTP 200, “Welcome to BriefReady API” |
+| `POST /analyze` with the `text` field | HTTP 200 |
+
+For a bakery request the API returned a bakery website, cake browsing and online ordering as Confirmed; payment method and delivery or pickup as Missing; and three prioritised questions. Evidence quotes matched the request.
+
+### Browser
+
+After we fixed a production CORS setting, the live frontend displayed the bakery analysis with two Confirmed and two Missing findings.
+
+### Not yet tested
+
+- Full browser automation.
+- Complete mobile and cross-device checks.
+- Every interaction, including downloads.
+- Structured user testing.
+
+Frontend and backend were both deployed from commit `2a92adb`.
+
+## 07 Round 1 plan versus Round 2 delivery
+
+| Area | Planned | Delivered |
+|---|---|---|
+| Stack | React, Tailwind CSS, Python, FastAPI | Kept, built with Vite |
+| AI service | Gemini API | NVIDIA NIM with Groq and OpenRouter fallbacks |
+| Hosting | Vercel and a Python host | Vercel for both |
+| Analysis | Classification with quote checks | Added atomic extraction, evidence recovery and coverage checks |
+| AI failures | Retry invalid JSON once, show a message | Response validation, provider fallback, error handling |
+
+## 08 Round 3 roadmap
+
+### Our three commitments from Round 1
+
+| Commitment, in our original words | Status |
+|---|---|
+| Evidence highlight: “click an item to see its phrase in the original” | Implemented |
+| Why it matters: “each question explains what depends on the answer” | Not yet implemented |
+| Reply loop: “paste the client's reply to see which gaps are filled” | Not yet implemented |
+
+**Evidence highlight** is in the MVP: select a finding to locate and highlight its source phrase, including repeated phrases, with keyboard cross-linking. In Round 3 we will verify it across devices.
+
+**Why it matters.** Example: “Which payment methods should customers be able to use?” The answer determines the payment gateway, checkout and integration work. We will add a reason to each question, link it to its requirement, explain its priority and validate it so dependencies are not invented.
+
+**Reply loop.** Example: the client replies, “Customers should be able to pay using UPI and credit cards.” The payment gap closes and the brief updates. We will compare the reply with open findings, verify evidence against the reply, update only what it answers, keep vague or conflicting answers open and preserve the user's edits.
+
+### Stretch goals (proposals, not commitments)
+
+| Priority | Goal |
+|---|---|
+| 1 | Saved projects and brief version history |
+| 2 | Detection of conflicting client instructions |
+| 3 | Accuracy benchmark: a curated test set measuring precision, recall and evidence-match rate |
+| Later | PDF export, project templates, dependency mapping |
+
+Long-term ideas: Hindi and Hinglish support, and client collaboration on shared briefs.
+
+## 09 Limitations, responsible use and team
+
+### Current limitations
+
+- Results depend on external AI providers, their availability and their limits.
+- AI can miss or misread requirements. The output is a draft, not an agreed specification.
+- Testing gaps are listed in section 6.
+
+**Data handling.** Request text is sent to a third-party AI provider (NVIDIA NIM, Groq or OpenRouter), and that provider's data terms apply. Remove personal or confidential details before pasting.
+
+**Team contribution. Nishant, Backend Developer:** BriefReady — an AI-powered project requirement analyzer that identifies Confirmed, Unclear, and Missing requirements from client requests, links findings to evidence in the original text, generates prioritized questions and deliverables, and creates an editable project brief.
+
+**Other team members:** None — solo project.
+
+**AI assistance.** AI tools helped draft this document and our Round 1 deck, including an early frontend prototype. Tools used to build the product: Claude, OpenCode, ChatGPT
+
+BriefReady's aim is simple: ask before building. Round 2 delivers that workflow as a deployed application, and Round 3 finishes the two commitments still open.
