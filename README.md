@@ -177,7 +177,7 @@ All AI keys remain strictly on the backend.
 
 - **Team**: CRUX
 - **Team members**: Nishant — sole team member, Backend Developer.
-- **AI tools used**: Claude, Antigravity, OpenCode, ChatGPT.
+- **AI tools used**: Claude, OpenCode, ChatGPT.
 
 ## Disclosure
 
